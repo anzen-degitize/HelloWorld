@@ -1,0 +1,30 @@
+# =============================================================
+# docker-compose.yml - Development (Windows)
+#
+# Use this file for local development on Windows with Docker
+# Desktop. Ollama runs on the Windows host, so we reach it via
+# host.docker.internal — Docker Desktop maps this hostname to
+# the host machine automatically on Windows and macOS.
+#
+# Usage:
+#   docker compose up --build       # build image and start
+#   docker compose up               # start with cached image
+#   docker compose down             # stop and remove container
+# =============================================================
+
+services:
+  hello-agent:
+    build: .
+    image: hello-world-agent:dev
+
+    # Interactive CLI — these two flags together are equivalent
+    # to running docker with -it (interactive + pseudo-TTY).
+    stdin_open: true
+    tty: true
+
+    environment:
+      # host.docker.internal resolves to the Windows host on
+      # Docker Desktop. Ollama must be running on the host
+      # at port 11434 before starting this container.
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - MODEL_NAME=mistral-nemo:12b

@@ -1,0 +1,48 @@
+# =============================================================
+# docker-compose.prod.yml - Production (Ubuntu AI Server)
+#
+# Use this file on the Ubuntu server with 2x RTX 3090 GPUs.
+# Ollama runs directly on the Ubuntu host (not in Docker) so
+# it has full GPU access. This container is only the Python
+# agent — no GPU passthrough needed here.
+#
+# network_mode: host means the container shares the host's
+# network stack, so "localhost:11434" inside the container
+# reaches Ollama on the Ubuntu host directly.
+#
+# Usage (on Ubuntu server):
+#   docker compose -f docker-compose.prod.yml up --build -d
+#   docker compose -f docker-compose.prod.yml logs -f
+#   docker compose -f docker-compose.prod.yml down
+#
+# First-time setup on the server:
+#   1. Install Docker: https://docs.docker.com/engine/install/ubuntu/
+#   2. Ensure Ollama is running: systemctl status ollama
+#   3. Pull the model: ollama pull mistral-nemo:12b
+#   4. Run: docker compose -f docker-compose.prod.yml up --build
+# =============================================================
+
+services:
+  hello-agent:
+    build: .
+    image: hello-world-agent:latest
+
+    # Interactive CLI requires these flags.
+    stdin_open: true
+    tty: true
+
+    # Shares the host's network namespace. This is the simplest
+    # way for the container to reach Ollama at localhost:11434
+    # without any port mapping or extra_hosts configuration.
+    # Note: ports: directives have no effect in host network mode.
+    network_mode: host
+
+    environment:
+      # With network_mode: host, localhost inside the container
+      # IS the Ubuntu host machine where Ollama is running.
+      - OLLAMA_BASE_URL=http://localhost:11434
+      - MODEL_NAME=mistral-nemo:12b
+
+    # Automatically restart the container if it crashes or the
+    # server reboots. Remove this if running interactively.
+    restart: unless-stopped

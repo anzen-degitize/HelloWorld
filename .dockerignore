@@ -1,0 +1,33 @@
+# Exclude everything from the build context by default,
+# then whitelist only what the app actually needs.
+# This keeps the image small and prevents secrets from leaking.
+
+# Python virtual environment — dependencies are installed
+# fresh inside the image via requirements.txt
+.venv/
+
+# Secrets — never bake .env into a Docker image
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Git history not needed in the image
+.git/
+.gitignore
+
+# Docker files themselves (no need to copy into the image)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Docs and test files
+*.md
+*.txt
